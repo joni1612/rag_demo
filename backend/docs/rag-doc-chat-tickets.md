@@ -109,8 +109,8 @@ Add Playwright to `frontend/` as a dev dependency, so the components built in th
 Build `frontend/src/components/ChatWindow.tsx`: simple input + message list, calling `/chat`.
 
 **Acceptance criteria**
-- [ ] User can type a question and submit
-- [ ] Message list shows both user question and returned answer
+- [x] User can type a question and submit
+- [x] Message list shows both user question and returned answer
 
 ### 14. Build file upload UI
 Add upload UI that calls `/ingest`, shows upload progress/confirmation.
