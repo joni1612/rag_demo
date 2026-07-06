@@ -184,9 +184,9 @@ Citations now always point at one of a small, fixed set of pre-loaded PDFs (or n
 Add explanatory copy to the chat page describing what this application is, its scope as a RAG portfolio demo, and which documents are available to ask about — so a first-time visitor has context before typing a question.
 
 **Acceptance criteria**
-- [ ] A visible section on the page explains the app's purpose and scope in a short paragraph or two
-- [ ] Mentions which documents are loaded and can be asked about
-- [ ] Doesn't crowd out or break the chat/citation layout
+- [x] A visible section on the page explains the app's purpose and scope in a short paragraph or two
+- [x] Mentions which documents are loaded and can be asked about
+- [x] Doesn't crowd out or break the chat/citation layout
 
 ### 23. Deploy backend to AWS (EC2 + API Gateway)
 Provision an EC2 instance and run the backend container there using the same Docker image built in ticket 9 — not a separate deploy config. Put an API Gateway HTTP API in front of EC2 so the backend gets a public HTTPS endpoint, throttling, and API keys without any backend code changes.
