@@ -57,3 +57,7 @@ export async function streamChatMessage(question: string, handlers: StreamChatHa
     handlers.onToken(buffer)
   }
 }
+
+export function getDocumentUrl(source: string, page: number): string {
+  return `${API_BASE_URL}/documents/${encodeURIComponent(source)}#page=${page}`
+}

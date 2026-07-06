@@ -1,3 +1,4 @@
+import { getDocumentUrl } from '../api'
 import type { Citation } from '../types'
 
 interface SourceCitationProps {
@@ -28,16 +29,19 @@ function SourceCitation({ citations }: SourceCitationProps) {
     <div className="mt-2 space-y-1" data-testid="source-citations">
       <p className="text-xs font-medium text-slate-500">Sources</p>
       {uniqueCitations.map((citation) => (
-        <div
+        <a
           key={`${citation.source}:${citation.page}`}
-          className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600"
+          href={getDocumentUrl(citation.source, citation.page)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block rounded border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600 no-underline hover:border-blue-300 hover:bg-blue-50"
           data-testid="source-citation"
         >
-          <span className="font-medium">
+          <span className="font-medium text-blue-700 underline">
             {citation.source} — page {citation.page}
           </span>
           <p className="mt-0.5 text-slate-500">{citation.snippet.trim()}...</p>
-        </div>
+        </a>
       ))}
     </div>
   )

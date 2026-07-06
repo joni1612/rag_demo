@@ -20,4 +20,20 @@ test('user can ask a question and see the answer in the message list', async ({ 
   const citation = page.getByTestId('source-citation').first()
   await expect(citation).toContainText('attention.pdf')
   await expect(citation).toContainText('page')
+
+  // Citation link points at the source PDF, jumped to the cited page.
+  const href = await citation.getAttribute('href')
+  expect(href).toMatch(/\/documents\/attention\.pdf#page=\d+$/)
+  expect(await citation.getAttribute('target')).toBe('_blank')
+
+  // Clicking it opens a new tab (headless Chromium's built-in PDF viewer doesn't reliably
+  // report a page URL for embedded PDFs, so we only assert that a tab opens here).
+  const [newPage] = await Promise.all([page.context().waitForEvent('page'), citation.click()])
+  await newPage.close()
+
+  // Verify the endpoint itself independently returns a real, viewable PDF.
+  const response = await page.request.get(href!.split('#')[0])
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toBe('application/pdf')
+  expect(response.headers()['content-disposition']).toContain('inline')
 })

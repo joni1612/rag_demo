@@ -175,10 +175,10 @@ Since documents are now pre-loaded server-side (ticket 19) rather than user-uplo
 Citations now always point at one of a small, fixed set of pre-loaded PDFs (or none, per ticket 18's fallback). Let visitors open the actual cited PDF, jumped to the right page, straight from a citation — so they can verify the grounded answer against the real source.
 
 **Acceptance criteria**
-- [ ] Backend serves each demo PDF's raw bytes at a stable URL (e.g. `GET /documents/{filename}`) with `Content-Type: application/pdf`
-- [ ] Each citation in the UI is a clickable link
-- [ ] Clicking a citation opens the correct PDF in a new tab, scrolled to the cited page (`#page=N` fragment)
-- [ ] The "no relevant chunks found" fallback (ticket 18) shows no citation link, consistent with its distinct styling
+- [x] Backend serves each demo PDF's raw bytes at a stable URL (e.g. `GET /documents/{filename}`) with `Content-Type: application/pdf`
+- [x] Each citation in the UI is a clickable link
+- [x] Clicking a citation opens the correct PDF in a new tab, scrolled to the cited page (`#page=N` fragment)
+- [x] The "no relevant chunks found" fallback (ticket 18) shows no citation link, consistent with its distinct styling
 
 ### 22. Add "About this project" section to the chat page
 Add explanatory copy to the chat page describing what this application is, its scope as a RAG portfolio demo, and which documents are available to ask about — so a first-time visitor has context before typing a question.
