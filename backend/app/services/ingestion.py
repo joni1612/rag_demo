@@ -14,16 +14,24 @@ from app.services.embeddings import embed_text
 
 
 def ingest_pdf_bytes(file_bytes: bytes, source: str) -> IngestResponse:
-    reader = PdfReader(io.BytesIO(file_bytes))
+    try:
+        reader = PdfReader(io.BytesIO(file_bytes))
+        page_count = len(reader.pages)
+    except Exception as e:
+        raise ValueError("Could not parse PDF - the file may be corrupted or not a valid PDF") from e
 
-    if len(reader.pages) == 0:
+    if page_count == 0:
         raise ValueError("PDF has no pages")
 
     points = []
     total_chunks = 0
 
     for page_number, page in enumerate(reader.pages, start=1):
-        page_text = page.extract_text() or ""
+        try:
+            page_text = page.extract_text() or ""
+        except Exception as e:
+            raise ValueError("Could not parse PDF - the file may be corrupted or not a valid PDF") from e
+
         chunks = chunk_text(page_text)
 
         for i, chunk in enumerate(chunks):
@@ -51,7 +59,7 @@ def ingest_pdf_bytes(file_bytes: bytes, source: str) -> IngestResponse:
 
     return IngestResponse(
         filename=source,
-        pages_processed=len(reader.pages),
+        pages_processed=page_count,
         chunks_stored=total_chunks,
-        message=f"Ingested '{source}': {len(reader.pages)} pages, {total_chunks} chunks stored.",
+        message=f"Ingested '{source}': {page_count} pages, {total_chunks} chunks stored.",
     )

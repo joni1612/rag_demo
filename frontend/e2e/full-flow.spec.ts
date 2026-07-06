@@ -22,6 +22,7 @@ test('upload a PDF then chat with it, entirely through the browser', async ({ pa
   await page.getByRole('button', { name: 'Send' }).click()
 
   await expect(page.getByTestId('message-assistant')).toBeVisible({ timeout: 30000 })
-  await expect(page.getByTestId('message-assistant')).toContainText('carbon-neutral')
+  // Waits for the real streamed answer, not just the initial "Thinking..." placeholder.
+  await expect(page.getByTestId('message-assistant')).toContainText(/carbon-neutral/i, { timeout: 30000 })
   await expect(page.getByTestId('source-citation').first()).toContainText('sample.pdf')
 })

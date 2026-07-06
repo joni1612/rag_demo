@@ -148,9 +148,9 @@ Use Claude API streaming so answers appear token-by-token in the UI instead of w
 Handle bad file type, empty doc, and no-relevant-chunks-found cases gracefully on both backend and frontend.
 
 **Acceptance criteria**
-- [ ] Bad file type returns a clear 4xx error, shown in UI
-- [ ] Empty/unparseable doc handled without crashing
-- [ ] No relevant chunks found → UI shows a "couldn't find an answer" message instead of a hallucinated one
+- [x] Bad file type returns a clear 4xx error, shown in UI
+- [x] Empty/unparseable doc handled without crashing
+- [x] No relevant chunks found → UI shows a "couldn't find an answer" message instead of a hallucinated one
 
 ### 19. Deploy backend to AWS (EC2 + API Gateway)
 Provision an EC2 instance and run the backend container there using the same Docker image built in ticket 9 — not a separate deploy config. Point the backend's Qdrant connection at a managed Qdrant Cloud cluster instead of the local `qdrant` container (env var change only). Put an API Gateway HTTP API in front of EC2 so the backend gets a public HTTPS endpoint, throttling, and API keys without any backend code changes.

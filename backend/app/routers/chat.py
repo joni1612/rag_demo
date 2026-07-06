@@ -16,6 +16,14 @@ SNIPPET_LENGTH = 200
 # "record separator" control character since real answer text will never contain it.
 CITATIONS_DELIMITER = "\x1eCITATIONS\x1e"
 
+NO_RELEVANT_CHUNKS_MESSAGE = (
+    "I couldn't find any relevant information in the uploaded documents to answer that question."
+)
+
+
+def _trailer(citations: list[dict], no_relevant_chunks: bool) -> str:
+    return CITATIONS_DELIMITER + json.dumps({"citations": citations, "no_relevant_chunks": no_relevant_chunks})
+
 
 @router.post("/chat")
 async def chat(request: ChatRequest) -> StreamingResponse:
@@ -23,8 +31,17 @@ async def chat(request: ChatRequest) -> StreamingResponse:
         raise HTTPException(status_code=400, detail="Question must not be empty")
 
     chunks = retrieve_chunks(request.question)
-    prompt = build_prompt(request.question, chunks)
 
+    if not chunks:
+        # Never call the LLM with empty context - it would either hallucinate or need to be
+        # explicitly told not to; simplest and safest is to short-circuit before that call.
+        def empty_stream() -> Iterator[str]:
+            yield NO_RELEVANT_CHUNKS_MESSAGE
+            yield _trailer([], no_relevant_chunks=True)
+
+        return StreamingResponse(empty_stream(), media_type="text/plain")
+
+    prompt = build_prompt(request.question, chunks)
     citations = [
         Citation(source=chunk.source, page=chunk.page, snippet=chunk.text[:SNIPPET_LENGTH]).model_dump()
         for chunk in chunks
@@ -32,6 +49,6 @@ async def chat(request: ChatRequest) -> StreamingResponse:
 
     def stream() -> Iterator[str]:
         yield from generate_answer_stream(prompt)
-        yield CITATIONS_DELIMITER + json.dumps(citations)
+        yield _trailer(citations, no_relevant_chunks=False)
 
     return StreamingResponse(stream(), media_type="text/plain")

@@ -10,9 +10,14 @@ async function extractErrorMessage(response: Response, fallback: string): Promis
   return body?.detail ?? fallback
 }
 
+interface ChatStreamTrailer {
+  citations: Citation[]
+  noRelevantChunks: boolean
+}
+
 interface StreamChatHandlers {
   onToken: (accumulatedAnswer: string) => void
-  onCitations: (citations: Citation[]) => void
+  onComplete: (trailer: ChatStreamTrailer) => void
 }
 
 export async function streamChatMessage(question: string, handlers: StreamChatHandlers): Promise<void> {
@@ -43,8 +48,9 @@ export async function streamChatMessage(question: string, handlers: StreamChatHa
     const delimiterIndex = buffer.indexOf(CITATIONS_DELIMITER)
     if (delimiterIndex !== -1) {
       handlers.onToken(buffer.slice(0, delimiterIndex))
-      const citationsJson = buffer.slice(delimiterIndex + CITATIONS_DELIMITER.length)
-      handlers.onCitations(JSON.parse(citationsJson) as Citation[])
+      const trailerJson = buffer.slice(delimiterIndex + CITATIONS_DELIMITER.length)
+      const trailer = JSON.parse(trailerJson) as { citations: Citation[]; no_relevant_chunks: boolean }
+      handlers.onComplete({ citations: trailer.citations, noRelevantChunks: trailer.no_relevant_chunks })
       return
     }
 

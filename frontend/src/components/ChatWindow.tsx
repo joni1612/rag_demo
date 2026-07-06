@@ -7,6 +7,7 @@ interface Message {
   role: 'user' | 'assistant'
   content: string
   citations?: Citation[]
+  noRelevantChunks?: boolean
 }
 
 function ChatWindow() {
@@ -34,10 +35,10 @@ function ChatWindow() {
             return updated
           })
         },
-        onCitations: (citations) => {
+        onComplete: ({ citations, noRelevantChunks }) => {
           setMessages((prev) => {
             const updated = [...prev]
-            updated[updated.length - 1] = { ...updated[updated.length - 1], citations }
+            updated[updated.length - 1] = { ...updated[updated.length - 1], citations, noRelevantChunks }
             return updated
           })
         },
@@ -58,15 +59,16 @@ function ChatWindow() {
           const isWaitingForFirstToken =
             message.role === 'assistant' && message.content === '' && isLoading && isLastMessage
 
+          const assistantBubbleClass = message.noRelevantChunks
+            ? 'mr-auto max-w-[80%] rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-2 italic text-slate-500'
+            : 'mr-auto max-w-[80%] rounded-lg bg-white px-4 py-2 text-slate-800 shadow'
+
           return (
             <div
               key={index}
               data-testid={`message-${message.role}`}
-              className={
-                message.role === 'user'
-                  ? 'ml-auto max-w-[80%] rounded-lg bg-blue-600 px-4 py-2 text-white'
-                  : 'mr-auto max-w-[80%] rounded-lg bg-white px-4 py-2 text-slate-800 shadow'
-              }
+              data-no-relevant-chunks={message.noRelevantChunks || undefined}
+              className={message.role === 'user' ? 'ml-auto max-w-[80%] rounded-lg bg-blue-600 px-4 py-2 text-white' : assistantBubbleClass}
             >
               {isWaitingForFirstToken ? (
                 <span className="text-slate-400">Thinking...</span>

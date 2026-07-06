@@ -45,3 +45,15 @@ def test_ingest_rejects_empty_file():
 
     assert response.status_code == 400
     assert "empty" in response.json()["detail"].lower()
+
+
+def test_ingest_rejects_corrupt_pdf_without_crashing():
+    corrupt_bytes = b"%PDF-1.4 this is not a real pdf structure, just garbage bytes"
+
+    response = client.post(
+        "/ingest",
+        files={"file": ("corrupt.pdf", corrupt_bytes, "application/pdf")},
+    )
+
+    assert response.status_code == 422
+    assert "pdf" in response.json()["detail"].lower()
