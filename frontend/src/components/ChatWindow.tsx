@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { sendChatMessage } from '../api'
 import type { Citation } from '../types'
+import SourceCitation from './SourceCitation'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -51,6 +52,9 @@ function ChatWindow() {
             }
           >
             {message.content}
+            {message.role === 'assistant' && message.citations && message.citations.length > 0 && (
+              <SourceCitation citations={message.citations} />
+            )}
           </div>
         ))}
         {isLoading && (

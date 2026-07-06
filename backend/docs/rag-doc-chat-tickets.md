@@ -124,8 +124,8 @@ Add upload UI that calls `/ingest`, shows upload progress/confirmation.
 Build `frontend/src/components/SourceCitation.tsx`: display page number + snippet next to each answer.
 
 **Acceptance criteria**
-- [ ] Each answer shows its supporting source(s)
-- [ ] Citation includes page number and a short snippet
+- [x] Each answer shows its supporting source(s)
+- [x] Citation includes page number and a short snippet
 
 ### 16. Checkpoint: upload a PDF and chat with it in the browser
 End-to-end manual test: upload a real PDF through the UI, ask a question, get a cited answer back — all through the browser, no terminal/Postman needed. Backend still running via `docker-compose up`.
