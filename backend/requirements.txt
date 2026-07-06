@@ -1,0 +1,12 @@
+qdrant-client
+python-dotenv
+tiktoken
+pytest
+openai
+pypdf
+fpdf2
+anthropic
+fastapi
+uvicorn[standard]
+python-multipart
+httpx
