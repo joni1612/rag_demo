@@ -37,3 +37,14 @@ test('user can ask a question and see the answer in the message list', async ({ 
   expect(response.headers()['content-type']).toBe('application/pdf')
   expect(response.headers()['content-disposition']).toContain('inline')
 })
+
+test('clicking an example question asks it without typing', async ({ page }) => {
+  await page.goto('/')
+
+  const example = page.getByTestId('example-question').filter({ hasText: 'multi-head attention' })
+  const questionText = (await example.textContent())!.trim()
+  await example.click()
+
+  await expect(page.getByTestId('message-user')).toHaveText(questionText)
+  await expect(page.getByTestId('message-assistant')).toContainText(/attention/i, { timeout: 30000 })
+})

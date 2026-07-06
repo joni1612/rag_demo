@@ -15,4 +15,9 @@ test('about section explains the app scope and available documents', async ({ pa
 
   // Doesn't crowd out the chat input below it.
   await expect(page.getByPlaceholder('Ask a question about your documents...')).toBeVisible()
+
+  const examples = page.getByTestId('example-question')
+  const count = await examples.count()
+  expect(count).toBeGreaterThanOrEqual(3)
+  expect(count).toBeLessThanOrEqual(5)
 })

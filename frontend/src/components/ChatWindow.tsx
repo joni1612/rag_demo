@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { forwardRef, useImperativeHandle, useState, type FormEvent } from 'react'
 import { streamChatMessage } from '../api'
 import type { Citation } from '../types'
 import SourceCitation from './SourceCitation'
@@ -10,19 +10,20 @@ interface Message {
   noRelevantChunks?: boolean
 }
 
-function ChatWindow() {
+export interface ChatWindowHandle {
+  askQuestion: (question: string) => void
+}
+
+const ChatWindow = forwardRef<ChatWindowHandle>((_props, ref) => {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    const question = input.trim()
+  async function submitQuestion(question: string) {
     if (!question || isLoading) return
 
     setMessages((prev) => [...prev, { role: 'user', content: question }, { role: 'assistant', content: '' }])
-    setInput('')
     setError(null)
     setIsLoading(true)
 
@@ -49,6 +50,20 @@ function ChatWindow() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  useImperativeHandle(ref, () => ({
+    askQuestion: (question: string) => {
+      void submitQuestion(question.trim())
+    },
+  }))
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    const question = input.trim()
+    if (!question || isLoading) return
+    setInput('')
+    await submitQuestion(question)
   }
 
   return (
@@ -107,6 +122,6 @@ function ChatWindow() {
       </form>
     </div>
   )
-}
+})
 
 export default ChatWindow
