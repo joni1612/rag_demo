@@ -12,8 +12,8 @@ test('user can ask a question and see the answer in the message list', async ({ 
   await expect(page.getByTestId('message-user')).toHaveText(
     "What are Orbital Coffee Roasters' sustainability initiatives?",
   )
-  await expect(page.getByTestId('message-assistant')).toBeVisible({ timeout: 30000 })
-  await expect(page.getByTestId('message-assistant')).not.toBeEmpty()
+  // Waits for the real streamed answer, not just the initial "Thinking..." placeholder.
+  await expect(page.getByTestId('message-assistant')).toContainText('carbon-neutral', { timeout: 30000 })
 
   await expect(page.getByTestId('source-citations')).toBeVisible()
   const citation = page.getByTestId('source-citation').first()

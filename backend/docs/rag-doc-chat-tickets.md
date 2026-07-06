@@ -141,8 +141,8 @@ End-to-end manual test: upload a real PDF through the UI, ask a question, get a 
 Use Claude API streaming so answers appear token-by-token in the UI instead of waiting for the full response.
 
 **Acceptance criteria**
-- [ ] Backend streams tokens from Claude API
-- [ ] Frontend renders tokens as they arrive
+- [x] Backend streams tokens from Claude API
+- [x] Frontend renders tokens as they arrive
 
 ### 18. Add error handling
 Handle bad file type, empty doc, and no-relevant-chunks-found cases gracefully on both backend and frontend.

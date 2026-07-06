@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { sendChatMessage } from '../api'
+import { streamChatMessage } from '../api'
 import type { Citation } from '../types'
 import SourceCitation from './SourceCitation'
 
@@ -20,19 +20,31 @@ function ChatWindow() {
     const question = input.trim()
     if (!question || isLoading) return
 
-    setMessages((prev) => [...prev, { role: 'user', content: question }])
+    setMessages((prev) => [...prev, { role: 'user', content: question }, { role: 'assistant', content: '' }])
     setInput('')
     setError(null)
     setIsLoading(true)
 
     try {
-      const response = await sendChatMessage(question)
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', content: response.answer, citations: response.citations },
-      ])
+      await streamChatMessage(question, {
+        onToken: (accumulatedAnswer) => {
+          setMessages((prev) => {
+            const updated = [...prev]
+            updated[updated.length - 1] = { ...updated[updated.length - 1], content: accumulatedAnswer }
+            return updated
+          })
+        },
+        onCitations: (citations) => {
+          setMessages((prev) => {
+            const updated = [...prev]
+            updated[updated.length - 1] = { ...updated[updated.length - 1], citations }
+            return updated
+          })
+        },
+      })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
+      setMessages((prev) => prev.slice(0, -1)) // drop the empty assistant placeholder
     } finally {
       setIsLoading(false)
     }
@@ -41,27 +53,32 @@ function ChatWindow() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 space-y-4 overflow-y-auto p-4" data-testid="message-list">
-        {messages.map((message, index) => (
-          <div
-            key={index}
-            data-testid={`message-${message.role}`}
-            className={
-              message.role === 'user'
-                ? 'ml-auto max-w-[80%] rounded-lg bg-blue-600 px-4 py-2 text-white'
-                : 'mr-auto max-w-[80%] rounded-lg bg-white px-4 py-2 text-slate-800 shadow'
-            }
-          >
-            {message.content}
-            {message.role === 'assistant' && message.citations && message.citations.length > 0 && (
-              <SourceCitation citations={message.citations} />
-            )}
-          </div>
-        ))}
-        {isLoading && (
-          <div className="mr-auto text-sm text-slate-500" data-testid="chat-loading">
-            Thinking...
-          </div>
-        )}
+        {messages.map((message, index) => {
+          const isLastMessage = index === messages.length - 1
+          const isWaitingForFirstToken =
+            message.role === 'assistant' && message.content === '' && isLoading && isLastMessage
+
+          return (
+            <div
+              key={index}
+              data-testid={`message-${message.role}`}
+              className={
+                message.role === 'user'
+                  ? 'ml-auto max-w-[80%] rounded-lg bg-blue-600 px-4 py-2 text-white'
+                  : 'mr-auto max-w-[80%] rounded-lg bg-white px-4 py-2 text-slate-800 shadow'
+              }
+            >
+              {isWaitingForFirstToken ? (
+                <span className="text-slate-400">Thinking...</span>
+              ) : (
+                message.content
+              )}
+              {message.role === 'assistant' && message.citations && message.citations.length > 0 && (
+                <SourceCitation citations={message.citations} />
+              )}
+            </div>
+          )
+        })}
       </div>
 
       {error && (

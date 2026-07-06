@@ -1,5 +1,7 @@
 """Wraps the Claude API to answer a grounded-context prompt."""
 
+from collections.abc import Iterator
+
 import anthropic
 
 from app.config import ANTHROPIC_API_KEY, CLAUDE_MAX_TOKENS, CLAUDE_MODEL
@@ -21,3 +23,12 @@ def generate_answer(prompt: str) -> str:
         messages=[{"role": "user", "content": prompt}],
     )
     return "".join(block.text for block in response.content if block.type == "text")
+
+
+def generate_answer_stream(prompt: str) -> Iterator[str]:
+    with _get_client().messages.stream(
+        model=CLAUDE_MODEL,
+        max_tokens=CLAUDE_MAX_TOKENS,
+        messages=[{"role": "user", "content": prompt}],
+    ) as stream:
+        yield from stream.text_stream

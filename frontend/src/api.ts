@@ -1,13 +1,21 @@
-import type { ChatResponse, IngestResponse } from './types'
+import type { Citation, IngestResponse } from './types'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
+
+// Must match backend/app/routers/chat.py's CITATIONS_DELIMITER exactly.
+const CITATIONS_DELIMITER = '\x1eCITATIONS\x1e'
 
 async function extractErrorMessage(response: Response, fallback: string): Promise<string> {
   const body = await response.json().catch(() => null)
   return body?.detail ?? fallback
 }
 
-export async function sendChatMessage(question: string): Promise<ChatResponse> {
+interface StreamChatHandlers {
+  onToken: (accumulatedAnswer: string) => void
+  onCitations: (citations: Citation[]) => void
+}
+
+export async function streamChatMessage(question: string, handlers: StreamChatHandlers): Promise<void> {
   const response = await fetch(`${API_BASE_URL}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -18,7 +26,30 @@ export async function sendChatMessage(question: string): Promise<ChatResponse> {
     throw new Error(await extractErrorMessage(response, `Chat request failed (${response.status})`))
   }
 
-  return response.json()
+  const reader = response.body?.getReader()
+  if (!reader) {
+    throw new Error('Streaming is not supported in this browser')
+  }
+
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+
+    buffer += decoder.decode(value, { stream: true })
+
+    const delimiterIndex = buffer.indexOf(CITATIONS_DELIMITER)
+    if (delimiterIndex !== -1) {
+      handlers.onToken(buffer.slice(0, delimiterIndex))
+      const citationsJson = buffer.slice(delimiterIndex + CITATIONS_DELIMITER.length)
+      handlers.onCitations(JSON.parse(citationsJson) as Citation[])
+      return
+    }
+
+    handlers.onToken(buffer)
+  }
 }
 
 // Uses XMLHttpRequest instead of fetch because fetch has no way to report upload progress.

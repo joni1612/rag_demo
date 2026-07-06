@@ -4,11 +4,6 @@ export interface Citation {
   snippet: string
 }
 
-export interface ChatResponse {
-  answer: string
-  citations: Citation[]
-}
-
 export interface IngestResponse {
   filename: string
   pages_processed: number
