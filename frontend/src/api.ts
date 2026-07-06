@@ -1,4 +1,4 @@
-import type { Citation, IngestResponse } from './types'
+import type { Citation } from './types'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
 
@@ -56,41 +56,4 @@ export async function streamChatMessage(question: string, handlers: StreamChatHa
 
     handlers.onToken(buffer)
   }
-}
-
-// Uses XMLHttpRequest instead of fetch because fetch has no way to report upload progress.
-export function ingestFile(file: File, onProgress?: (percent: number) => void): Promise<IngestResponse> {
-  const formData = new FormData()
-  formData.append('file', file)
-
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', `${API_BASE_URL}/ingest`)
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && onProgress) {
-        onProgress(Math.round((event.loaded / event.total) * 100))
-      }
-    }
-
-    xhr.onload = () => {
-      let body: { detail?: string } | IngestResponse | null = null
-      try {
-        body = JSON.parse(xhr.responseText)
-      } catch {
-        body = null
-      }
-
-      if (xhr.status >= 200 && xhr.status < 300 && body) {
-        resolve(body as IngestResponse)
-      } else {
-        const detail = (body as { detail?: string } | null)?.detail
-        reject(new Error(detail ?? `Ingest request failed (${xhr.status})`))
-      }
-    }
-
-    xhr.onerror = () => reject(new Error('Network error during upload'))
-
-    xhr.send(formData)
-  })
 }

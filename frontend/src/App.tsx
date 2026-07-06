@@ -1,5 +1,4 @@
 import ChatWindow from './components/ChatWindow'
-import FileUpload from './components/FileUpload'
 
 function App() {
   return (
@@ -8,7 +7,6 @@ function App() {
         <h1 className="text-2xl font-bold text-slate-800">RAG Doc Chat</h1>
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col bg-white shadow-sm">
-        <FileUpload />
         <ChatWindow />
       </main>
     </div>

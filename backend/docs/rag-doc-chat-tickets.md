@@ -167,9 +167,9 @@ Ingest the two real demo PDFs — `docs/attention.pdf` ("Attention Is All You Ne
 Since documents are now pre-loaded server-side (ticket 19) rather than user-uploaded, remove `FileUpload.tsx` and its wiring from `App.tsx` — visitors can only ask questions about the pre-loaded documents. Scope note: this removes the *frontend* upload UI only; the backend `POST /ingest` endpoint itself is left as-is (securing/removing it entirely is an API Gateway/access-control concern, already discussed as part of ticket 23's deployment work, not this ticket).
 
 **Acceptance criteria**
-- [ ] `FileUpload.tsx` and its usage in `App.tsx` removed
-- [ ] Frontend e2e tests referencing upload (`upload.spec.ts`, `full-flow.spec.ts`) updated or removed accordingly
-- [ ] Chat-only flow still verified working end-to-end via Playwright
+- [x] `FileUpload.tsx` and its usage in `App.tsx` removed
+- [x] Frontend e2e tests referencing upload (`upload.spec.ts`, `full-flow.spec.ts`) updated or removed accordingly
+- [x] Chat-only flow still verified working end-to-end via Playwright
 
 ### 21. Add PDF viewer with page-anchored citation links
 Citations now always point at one of a small, fixed set of pre-loaded PDFs (or none, per ticket 18's fallback). Let visitors open the actual cited PDF, jumped to the right page, straight from a citation — so they can verify the grounded answer against the real source.
