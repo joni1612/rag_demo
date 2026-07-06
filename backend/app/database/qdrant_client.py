@@ -3,10 +3,19 @@
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qmodels
 
-from app.config import EMBEDDING_DIM, QDRANT_COLLECTION_NAME, QDRANT_HOST, QDRANT_PORT
+from app.config import (
+    EMBEDDING_DIM,
+    QDRANT_API_KEY,
+    QDRANT_COLLECTION_NAME,
+    QDRANT_HOST,
+    QDRANT_PORT,
+    QDRANT_URL,
+)
 
 
 def get_client() -> QdrantClient:
+    if QDRANT_URL:
+        return QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
     return QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT)
 
 
