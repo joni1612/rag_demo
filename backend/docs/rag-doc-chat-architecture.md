@@ -121,8 +121,10 @@ rag-doc-chat/
 ### Phase 4 — Polish & deploy
 10. Add streaming responses (Claude API supports this) so answers appear token-by-token
 11. Add basic error handling (bad file type, empty doc, no relevant chunks found)
-12. Deploy backend: provision an EC2 instance, run the same Docker image via `docker-compose` (pointed at a managed Qdrant Cloud cluster instead of the local `qdrant` container), and put API Gateway in front for a public HTTPS endpoint. Build the frontend (`vite build`) and deploy the static assets to S3 + CloudFront, pointed at the API Gateway URL.
-13. Load a small demo dataset (e.g., a public dataset or sample PDFs) so visitors can try it without uploading their own file
+12. Ingest a small, fixed set of real demo PDFs (currently: "Attention Is All You Need" and Apple's 10-K) directly into Qdrant Cloud via a script, then remove the upload UI entirely — the public demo is ask-only, not upload-your-own-file
+13. Add a PDF viewer: serve the demo PDFs from the backend and make each citation a clickable link that opens the source PDF jumped to the cited page
+14. Add an "About this project" section to the chat page explaining the app's scope and which documents are loaded
+15. Deploy backend: provision an EC2 instance, run the same Docker image via `docker-compose`, pointed at the already-provisioned Qdrant Cloud cluster, and put API Gateway in front for a public HTTPS endpoint. Build the frontend (`vite build`) and deploy the static assets to S3 + CloudFront, pointed at the API Gateway URL.
 
 **Checkpoint:** a live, public link anyone can click and try — this is the actual deliverable.
 

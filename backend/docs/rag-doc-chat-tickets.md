@@ -152,31 +152,58 @@ Handle bad file type, empty doc, and no-relevant-chunks-found cases gracefully o
 - [x] Empty/unparseable doc handled without crashing
 - [x] No relevant chunks found → UI shows a "couldn't find an answer" message instead of a hallucinated one
 
-### 19. Deploy backend to AWS (EC2 + API Gateway)
-Provision an EC2 instance and run the backend container there using the same Docker image built in ticket 9 — not a separate deploy config. Point the backend's Qdrant connection at a managed Qdrant Cloud cluster instead of the local `qdrant` container (env var change only). Put an API Gateway HTTP API in front of EC2 so the backend gets a public HTTPS endpoint, throttling, and API keys without any backend code changes.
+### 19. Ingest demo PDFs into Qdrant Cloud
+Ingest the two real demo PDFs — `docs/attention.pdf` ("Attention Is All You Need") and `docs/_10-K-2025-As-Filed.pdf` (Apple's 10-K) — directly into the Qdrant Cloud collection via a script, not through the UI (which ticket 20 removes). `ingest_pdf_bytes` already assigns UUID point IDs per chunk (ticket 7), so both documents coexist in the same collection without collision, alongside or replacing `data/sample.pdf`.
+
+**Acceptance criteria**
+- [ ] Demo PDFs organized under `data/` (matching the existing ingestion convention) rather than `docs/`
+- [ ] A script (e.g. `scripts/ingest_demo_docs.py`) ingests both PDFs into the Qdrant Cloud collection, reusing `ingest_pdf_bytes`
+- [ ] Confirmed via Qdrant that both documents' chunks are present with distinct, correct `source` metadata
+- [ ] A sample question against each document returns a correctly grounded, cited answer
+
+### 20. Remove PDF upload UI from frontend
+Since documents are now pre-loaded server-side (ticket 19) rather than user-uploaded, remove `FileUpload.tsx` and its wiring from `App.tsx` — visitors can only ask questions about the pre-loaded documents. Scope note: this removes the *frontend* upload UI only; the backend `POST /ingest` endpoint itself is left as-is (securing/removing it entirely is an API Gateway/access-control concern, already discussed as part of ticket 23's deployment work, not this ticket).
+
+**Acceptance criteria**
+- [ ] `FileUpload.tsx` and its usage in `App.tsx` removed
+- [ ] Frontend e2e tests referencing upload (`upload.spec.ts`, `full-flow.spec.ts`) updated or removed accordingly
+- [ ] Chat-only flow still verified working end-to-end via Playwright
+
+### 21. Add PDF viewer with page-anchored citation links
+Citations now always point at one of a small, fixed set of pre-loaded PDFs (or none, per ticket 18's fallback). Let visitors open the actual cited PDF, jumped to the right page, straight from a citation — so they can verify the grounded answer against the real source.
+
+**Acceptance criteria**
+- [ ] Backend serves each demo PDF's raw bytes at a stable URL (e.g. `GET /documents/{filename}`) with `Content-Type: application/pdf`
+- [ ] Each citation in the UI is a clickable link
+- [ ] Clicking a citation opens the correct PDF in a new tab, scrolled to the cited page (`#page=N` fragment)
+- [ ] The "no relevant chunks found" fallback (ticket 18) shows no citation link, consistent with its distinct styling
+
+### 22. Add "About this project" section to the chat page
+Add explanatory copy to the chat page describing what this application is, its scope as a RAG portfolio demo, and which documents are available to ask about — so a first-time visitor has context before typing a question.
+
+**Acceptance criteria**
+- [ ] A visible section on the page explains the app's purpose and scope in a short paragraph or two
+- [ ] Mentions which documents are loaded and can be asked about
+- [ ] Doesn't crowd out or break the chat/citation layout
+
+### 23. Deploy backend to AWS (EC2 + API Gateway)
+Provision an EC2 instance and run the backend container there using the same Docker image built in ticket 9 — not a separate deploy config. Put an API Gateway HTTP API in front of EC2 so the backend gets a public HTTPS endpoint, throttling, and API keys without any backend code changes.
 
 **Acceptance criteria**
 - [ ] EC2 instance runs the backend container from the same Docker image used locally
-- [ ] Backend connects to a managed Qdrant Cloud cluster (not a local container) via env vars
+- [x] Backend connects to a managed Qdrant Cloud cluster (not a local container) via env vars — done ahead of this ticket, verified live against the real cluster
 - [ ] API Gateway sits in front of EC2 and is reachable at a public HTTPS URL
 - [ ] Env vars/secrets configured on the instance (e.g. SSM Parameter Store or an instance-local `.env`), not committed
 
-### 20. Deploy frontend to AWS (S3 + CloudFront)
-Build the React frontend (`vite build`) and deploy the static assets to an S3 bucket fronted by a CloudFront distribution, pointed at the API Gateway URL from ticket 19.
+### 24. Deploy frontend to AWS (S3 + CloudFront)
+Build the React frontend (`vite build`) and deploy the static assets to an S3 bucket fronted by a CloudFront distribution, pointed at the API Gateway URL from ticket 23.
 
 **Acceptance criteria**
 - [ ] Frontend builds as a static export and uploads to S3
 - [ ] CloudFront distribution serves the site at a public HTTPS URL
 - [ ] Frontend successfully calls the deployed backend through API Gateway
 
-### 21. Load demo dataset for public visitors
-Pre-load a small demo dataset (public dataset or sample PDFs) so visitors can try the app without uploading their own file.
-
-**Acceptance criteria**
-- [ ] At least one demo doc available on first load
-- [ ] Visitor can ask a question immediately without uploading anything
-
-### 22. Checkpoint: live public demo link
+### 25. Checkpoint: live public demo link
 Final deliverable: a live, public link anyone can click and try.
 
 **Acceptance criteria**
