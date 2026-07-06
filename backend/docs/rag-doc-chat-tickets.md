@@ -131,7 +131,7 @@ Build `frontend/src/components/SourceCitation.tsx`: display page number + snippe
 End-to-end manual test: upload a real PDF through the UI, ask a question, get a cited answer back — all through the browser, no terminal/Postman needed. Backend still running via `docker-compose up`.
 
 **Acceptance criteria**
-- [ ] Full flow works without touching curl/terminal
+- [x] Full flow works without touching curl/terminal
 
 ---
 
