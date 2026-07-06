@@ -155,11 +155,13 @@ Handle bad file type, empty doc, and no-relevant-chunks-found cases gracefully o
 ### 19. Ingest demo PDFs into Qdrant Cloud
 Ingest the two real demo PDFs — `docs/attention.pdf` ("Attention Is All You Need") and `docs/_10-K-2025-As-Filed.pdf` (Apple's 10-K) — directly into the Qdrant Cloud collection via a script, not through the UI (which ticket 20 removes). `ingest_pdf_bytes` already assigns UUID point IDs per chunk (ticket 7), so both documents coexist in the same collection without collision, alongside or replacing `data/sample.pdf`.
 
+**Note:** the collection also still has 8 leftover duplicate `sample.pdf` chunks from earlier test-driven ingests. Wiping them requires deleting/recreating the Qdrant Cloud collection, which is a destructive action on a shared cloud store — flagged for your sign-off rather than done automatically; harmless to leave as-is in the meantime (`sample.pdf` just isn't part of the intended public-demo set).
+
 **Acceptance criteria**
-- [ ] Demo PDFs organized under `data/` (matching the existing ingestion convention) rather than `docs/`
-- [ ] A script (e.g. `scripts/ingest_demo_docs.py`) ingests both PDFs into the Qdrant Cloud collection, reusing `ingest_pdf_bytes`
-- [ ] Confirmed via Qdrant that both documents' chunks are present with distinct, correct `source` metadata
-- [ ] A sample question against each document returns a correctly grounded, cited answer
+- [x] Demo PDFs organized under `data/` (matching the existing ingestion convention) rather than `docs/`
+- [x] A script (e.g. `scripts/ingest_demo_docs.py`) ingests both PDFs into the Qdrant Cloud collection, reusing `ingest_pdf_bytes`
+- [x] Confirmed via Qdrant that both documents' chunks are present with distinct, correct `source` metadata
+- [x] A sample question against each document returns a correctly grounded, cited answer
 
 ### 20. Remove PDF upload UI from frontend
 Since documents are now pre-loaded server-side (ticket 19) rather than user-uploaded, remove `FileUpload.tsx` and its wiring from `App.tsx` — visitors can only ask questions about the pre-loaded documents. Scope note: this removes the *frontend* upload UI only; the backend `POST /ingest` endpoint itself is left as-is (securing/removing it entirely is an API Gateway/access-control concern, already discussed as part of ticket 23's deployment work, not this ticket).
