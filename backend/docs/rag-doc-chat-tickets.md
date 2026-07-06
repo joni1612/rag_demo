@@ -116,9 +116,9 @@ Build `frontend/src/components/ChatWindow.tsx`: simple input + message list, cal
 Add upload UI that calls `/ingest`, shows upload progress/confirmation.
 
 **Acceptance criteria**
-- [ ] User can select/drag a file
-- [ ] Upload progress indicator shown
-- [ ] Confirmation once ingestion succeeds (or error message if it fails)
+- [x] User can select/drag a file
+- [x] Upload progress indicator shown
+- [x] Confirmation once ingestion succeeds (or error message if it fails)
 
 ### 15. Build SourceCitation component
 Build `frontend/src/components/SourceCitation.tsx`: display page number + snippet next to each answer.
